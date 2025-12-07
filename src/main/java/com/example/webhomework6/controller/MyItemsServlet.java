@@ -2,29 +2,34 @@ package com.example.webhomework6.controller;
 
 import com.example.webhomework6.pojo.User;
 import com.example.webhomework6.service.ItemService;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
-
 import java.io.IOException;
 
-@WebServlet("/myItems")
+@WebServlet("/myitems")
 public class MyItemsServlet extends HttpServlet {
 
-    private final ItemService service = new ItemService();
+    private ItemService itemService = new ItemService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        User u = (User) req.getSession().getAttribute("user");
+        HttpSession session = req.getSession(false);
 
-        if (u == null) {
-            resp.sendRedirect("login");
+        // ⭐ 必须读取 currentUser，而不是 user
+        User user = (User) session.getAttribute("currentUser");
+
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 
-        req.setAttribute("myItems", service.myItems(u.getId()));
-        req.getRequestDispatcher("/jsp/my-items.jsp").forward(req, resp);
+        // ⭐ 查找该用户发布的所有物品
+        req.setAttribute("myitems", itemService.findBySellerId(user.getId()));
+
+        req.getRequestDispatcher("/jsp/myitems.jsp").forward(req, resp);
     }
 }

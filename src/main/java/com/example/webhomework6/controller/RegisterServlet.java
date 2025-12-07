@@ -10,32 +10,27 @@ import java.io.IOException;
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
 
-    private final UserService service = new UserService();
+    private final UserService userService = new UserService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-
         req.getRequestDispatcher("/jsp/register.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+        String email = req.getParameter("email");
 
-        boolean ok = service.register(
-                req.getParameter("username"),
-                req.getParameter("password"),
-                req.getParameter("email")
-        );
-
-        if (!ok) {
-            req.setAttribute("error", "用户名已存在！");
+        String error = userService.register(username, password, email);
+        if (error != null) {
+            req.setAttribute("error", error);
             req.getRequestDispatcher("/jsp/register.jsp").forward(req, resp);
-            return;
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/login");
         }
-
-        resp.sendRedirect("login");
     }
 }
-

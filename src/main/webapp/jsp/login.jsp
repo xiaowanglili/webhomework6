@@ -1,34 +1,30 @@
-<%@ page contentType="text/html;charset=UTF-8"%>
-<%@ taglib prefix="c" uri="jakarta.tags.core"%>
-
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>登录</title>
+    <title>登录 - 二手物品平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
+<div class="container">
+    <h2>用户登录</h2>
 
-<h2>登录</h2>
+    <c:if test="${not empty error}">
+        <div class="alert alert-error">${error}</div>
+    </c:if>
 
-<c:if test="${not empty error}">
-    <p class="error">${error}</p>
-</c:if>
+    <form method="post" action="${pageContext.request.contextPath}/login">
+        <label>用户名：</label>
+        <input type="text" name="username" required>
 
-<form action="../login" method="post" class="form-box">
-    <label>用户名：</label>
-    <input name="username" required>
+        <label>密码：</label>
+        <input type="password" name="password" required>
 
-    <label>密码：</label>
-    <input type="password" name="password" required>
+        <button type="submit">登录</button>
+    </form>
 
-    <button type="submit" class="btn">登录</button>
-</form>
-
-<br>
-
-<!-- 🔥 新增注册按钮 -->
-<a class="btn" href="../register">没有账号？点击注册</a>
-
+    <p>没有账号？<a href="${pageContext.request.contextPath}/register">去注册</a></p>
+</div>
 </body>
 </html>

@@ -1,21 +1,21 @@
 package com.example.webhomework6.util;
 
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 public class PasswordUtil {
 
-    public static String hash(String password) {
+    public static String hashPassword(String password) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] result = md.digest(password.getBytes(StandardCharsets.UTF_8));
-
+            byte[] bytes = md.digest(password.getBytes());
             StringBuilder sb = new StringBuilder();
-            for (byte b : result) sb.append(String.format("%02x", b));
-
+            for (byte b : bytes) {
+                sb.append(String.format("%02x", b)); // 转十六进制
+            }
             return sb.toString();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("密码加密失败", e);
         }
     }
 }

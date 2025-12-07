@@ -1,42 +1,97 @@
-<%@ page contentType="text/html;charset=UTF-8"%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>二手物品列表</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 
-<h2>二手物品列表</h2>
+<!-- 顶部导航栏 -->
+<div class="nav">
+    <div class="nav-left">
+        <span class="logo">webhomework6 二手平台</span>
+    </div>
+    <div class="nav-right">
+        <c:choose>
+            <c:when test="${not empty sessionScope.currentUser}">
+                <span>欢迎，${sessionScope.currentUser.username}</span>
 
-<form action="../items" method="get" class="search-box">
-    <input type="text" name="q" placeholder="搜索物品…" value="${keyword}">
-    <button type="submit" class="btn">搜索</button>
-</form>
+                <!-- ⭐ 修改：原“发布物品”按钮改为“我的物品” -->
+                <a href="${pageContext.request.contextPath}/myitems" class="btn">我的物品</a>
 
-<table>
-    <tr>
-        <th>标题</th>
-        <th>描述</th>
-        <th>价格</th>
-    </tr>
+                <a href="${pageContext.request.contextPath}/logout" class="btn btn-outline">退出</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/login" class="btn">登录</a>
+                <a href="${pageContext.request.contextPath}/register" class="btn btn-outline">注册</a>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</div>
 
-    <c:forEach var="i" items="${items}">
-        <tr>
-            <td>${i.title}</td>
-            <td>${i.description}</td>
-            <td>${i.price}</td>
-        </tr>
-    </c:forEach>
-</table>
+<!-- 搜索栏 -->
+<div class="container">
+    <form method="get" action="${pageContext.request.contextPath}/items" class="search-form">
+        <input type="text" name="keyword" placeholder="搜索标题或描述"
+               value="${keyword}">
+        <button type="submit">搜索</button>
+    </form>
 
-<br>
+    <c:if test="${empty items}">
+        <p>暂无物品。</p>
+    </c:if>
 
-<a class="btn" href="../myItems">我的发布</a>
-<a class="btn" href="../item/add">发布物品</a>
-<a class="btn" href="../index.jsp">返回首页</a>
+    <div class="item-list">
+
+        <c:forEach var="item" items="${items}">
+            <div class="item-card">
+
+                <!-- 标题 -->
+                <h3>${item.title}</h3>
+
+                <!-- 价格 -->
+                <p class="price">
+                    <c:choose>
+                        <c:when test="${item.price != null}">
+                            ￥${item.price}
+                        </c:when>
+                        <c:otherwise>
+                            价格面议
+                        </c:otherwise>
+                    </c:choose>
+                </p>
+
+                <!-- 描述 -->
+                <p class="desc">${item.description}</p>
+
+                <!-- ⭐ 操作按钮区域 -->
+                <div class="item-actions">
+
+                    <!-- ⭐ 如果用户已登录 且 当前物品的卖家不是该用户 → 显示购买按钮 -->
+                    <c:if test="${not empty sessionScope.currentUser
+                                and sessionScope.currentUser.id != item.sellerId}">
+                        <form method="post" action="${pageContext.request.contextPath}/purchase" style="display:inline;">
+                            <input type="hidden" name="id" value="${item.id}">
+                            <input type="hidden" name="sellerId" value="${item.sellerId}">
+                            <button type="submit" class="btn-sm btn-buy">购买</button>
+                        </form>
+                    </c:if>
+
+                    <!-- ⭐ 如果未登录 → 不显示购买，让用户先登录 -->
+                    <c:if test="${empty sessionScope.currentUser}">
+                        <a href="${pageContext.request.contextPath}/login" class="btn-sm btn-buy">登录后购买</a>
+                    </c:if>
+
+                    <!-- ⭐ 不显示：编辑 / 删除（卖家管理只能在 myitems.jsp 进行） -->
+
+                </div>
+
+            </div>
+        </c:forEach>
+    </div>
+</div>
 
 </body>
 </html>
